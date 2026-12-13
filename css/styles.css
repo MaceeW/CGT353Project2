@@ -1,0 +1,959 @@
+@charset "utf-8";
+/* Css document */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;                 /* include padding and borders in assigned widths */
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    background-color: #eef2f5;
+    background-image:
+        linear-gradient(rgba(238, 242, 245, 0.65), rgba(238, 242, 245, 0.65)),
+        url("../images/detective-office-bg.jpg");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
+    color: #25364d;                         /* deep slate navy text */
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0;
+    overflow-x: hidden;
+    padding: 0;
+    position: relative;
+}
+
+.sr-only {
+    height: 1px;
+    left: -9999px;                          /* hide visually while remaining accessible */
+    overflow: hidden;
+    position: absolute;
+    width: 1px;
+}
+
+button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible,
+div:focus-visible,
+li:focus-visible {
+    outline: 2px solid #607d8b;
+    outline-offset: 2px;
+}
+
+/* Assignment navigation */
+
+#menuContainer {
+    left: 20px;
+    position: fixed;                        /* keep the menu in the same browser-window location */
+    top: 20px;
+    width: 215px;
+    z-index: 9000;                          /* display menu above all page layers */
+}
+
+#menuButton {
+    background-color: #25364d;
+    border: 2px solid #546e7a;
+    border-radius: 4px;
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: bold;
+    padding: 10px 14px;
+    text-align: center;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    width: 100%;
+}
+
+#menuButton:hover,
+#menuButton:focus-visible {
+    background-color: #607d8b;
+    border-color: #b0bec5;
+}
+
+#assignmentNav {
+    background-color: #25364d;
+    border: 2px solid #546e7a;
+    border-radius: 0 0 4px 4px;
+    border-top: none;
+    max-height: 0;                          /* collapse menu vertically */
+    opacity: 0;                             /* make closed menu transparent */
+    overflow: hidden;
+    transition: max-height 0.35s ease, opacity 0.25s ease, visibility 0s linear 0.35s;
+    visibility: hidden;                     /* prevent interaction when closed */
+}
+
+#assignmentNav.open {
+    max-height: 400px;
+    opacity: 1;
+    transition: max-height 0.35s ease, opacity 0.25s ease, visibility 0s;
+    visibility: visible;
+}
+
+#assignmentNav a {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    display: block;
+    font-size: 13px;
+    padding: 10px 16px;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
+
+#assignmentNav a:last-child {
+    border-bottom: none;
+}
+
+#assignmentNav a:hover,
+#assignmentNav a:focus-visible {
+    background-color: #607d8b;
+}
+
+#assignmentNav a.active,
+#assignmentNav a[aria-current="page"] {
+    background-color: #455a64;
+    color: #eceff1;
+    font-weight: bold;
+}
+
+/* Fixed shade-out backdrop and dropdown alert */
+
+.shade-overlay {
+    background-color: rgba(37, 54, 77, 0.5);
+    display: none;
+    height: 100%;
+    left: 0;
+    position: fixed;                        /* fixed backdrop cover across viewport */
+    top: 0;
+    width: 100%;
+    z-index: 8500;
+}
+
+/* Dropdown alert animated via jQuery per difficulty */
+.dropdown-popup {
+    background-color: #ffffff;
+    border: 2px solid #8aa6b8;
+    border-radius: 4px;
+    color: #25364d;
+    display: none;
+    left: 50%;
+    max-width: 520px;
+    padding: 24px 28px;
+    position: fixed;                        /* fixed layer positioned relative to window */
+    top: -300px;                            /* parked above screen */
+    transform: translateX(-50%);
+    width: calc(100% - 40px);
+    z-index: 8600;
+}
+
+.popup-inner {
+    text-align: center;
+}
+
+.popup-badge {
+    background-color: #e6ecf0;
+    border-radius: 3px;
+    color: #607d8b;
+    display: inline-block;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    padding: 3px 8px;
+}
+
+.popup-title {
+    color: #25364d;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 22px;
+    margin-bottom: 6px;
+}
+
+.popup-desc {
+    color: #627282;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.popup-stats {
+    background-color: #e8f5e9;
+    border: 1px solid #c8e6c9;
+    border-radius: 3px;
+    color: #627282;
+    display: inline-block;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 18px;
+    padding: 4px 12px;
+}
+
+.btn-primary {
+    background-color: #607d8b;
+    border-radius: 4px;
+    color: #ffffff;
+    display: inline-block;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 13.5px;
+    font-weight: bold;
+    padding: 9px 20px;
+    transition: background-color 0.15s ease, transform 0.08s ease;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+    background-color: #455a64;
+}
+
+.btn-primary:active {
+    transform: translateY(2px);
+}
+
+/* Fixed slide-out clue checklist drawer and tab */
+
+#cluesTab {
+    background-color: #607d8b;
+    border-radius: 4px 4px 0 0;
+    color: #ffffff;
+    cursor: pointer;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    height: 34px;
+    letter-spacing: 0.5px;
+    padding-top: 8px;
+    position: fixed;                        /* fixed sidebar handle on right edge */
+    right: -58px;
+    text-align: center;
+    top: 260px;
+    width: 155px;
+    z-index: 320;
+}
+
+.rotate {
+    transform: rotate(-90deg);
+}
+
+#cluesTab:hover,
+#cluesTab:focus-visible {
+    background-color: #8aa6b8;
+}
+
+#cluesDrawer {
+    background-color: #ffffff;
+    border: 2px solid #607d8b;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 200px);
+    overflow: hidden;
+    position: fixed;                        /* fixed sliding panel */
+    right: -370px;
+    top: 160px;
+    visibility: hidden;
+    width: 360px;
+    z-index: 330;
+}
+
+.drawer-header {
+    align-items: center;
+    background-color: #f8fafc;
+    border-bottom: 1px solid #d6dee5;
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 18px;
+}
+
+.drawer-header h3 {
+    color: #25364d;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 17px;
+}
+
+.drawer-close {
+    color: #627282;
+    font-size: 20px;
+    line-height: 1;
+    padding: 2px 6px;
+    transition: color 0.15s ease;
+}
+
+.drawer-close:hover {
+    color: #25364d;
+}
+
+.drawer-body {
+    overflow-y: auto;
+    padding: 16px 18px;
+}
+
+.drawer-intro {
+    color: #627282;
+    font-size: 12.5px;
+    margin-bottom: 12px;
+}
+
+.checklist-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+    margin-bottom: 16px;
+}
+
+.check-item {
+    align-items: center;
+    background-color: #f8fafc;
+    border: 1px solid #d6dee5;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    gap: 10px;
+    padding: 8px 10px;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.check-item:hover,
+.check-item:focus-visible {
+    background-color: #ffffff;
+    border-color: #607d8b;
+}
+
+.check-item.found {
+    background-color: #e8f5e9;
+}
+
+.check-item.found .check-box {
+    color: #2e7d32;
+    font-weight: bold;
+}
+
+.check-item.found strong {
+    color: #627282;
+    text-decoration: line-through;
+}
+
+.check-box {
+    color: #627282;
+    font-size: 15px;
+    line-height: 1.2;
+}
+
+.check-info strong {
+    color: #25364d;
+    display: block;
+    font-size: 13px;
+}
+
+.check-info span {
+    color: #627282;
+    display: block;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.drawer-stats {
+    color: #25364d;
+    display: flex;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    justify-content: space-between;
+    padding-top: 10px;
+}
+
+/* Main page container and header */
+
+#page {
+    margin: 0 auto;
+    max-width: 1140px;
+    padding: 30px 24px 60px 24px;
+}
+
+#gameHeader {
+    border-bottom: 2px solid #d6dee5;
+    margin-bottom: 22px;
+    padding: 40px 0 20px 230px;             /* clearance for top-left menu */
+}
+
+h1 {
+    color: #25364d;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 35px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+}
+
+.header-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.btn-subtle {
+    align-items: center;
+    background-color: #ffffff;
+    border: 1px solid #8aa6b8;
+    border-radius: 4px;
+    color: #25364d;
+    display: inline-flex;
+    font-size: 13px;
+    font-weight: bold;
+    gap: 6px;
+    padding: 6px 14px;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-subtle:hover,
+.btn-subtle:focus-visible {
+    background-color: #f8fafc;
+    border-color: #607d8b;
+}
+
+.notes-toggle {
+    align-items: center;
+    background-color: #607d8b;
+    border: 1px solid #607d8b;
+    border-radius: 4px;
+    color: #ffffff;
+    display: inline-flex;
+    font-size: 13px;
+    font-weight: bold;
+    gap: 6px;
+    padding: 6px 14px;
+    transition: background-color 0.15s ease;
+}
+
+.notes-toggle:hover,
+.notes-toggle:focus-visible {
+    background-color: #455a64;
+}
+
+.difficulty-control {
+    align-items: center;
+    color: #25364d;
+    display: inline-flex;
+    font-size: 13px;
+    font-weight: bold;
+    gap: 8px;
+}
+
+.difficulty-control select {
+    background-color: #ffffff;
+    border: 1px solid #8aa6b8;
+    border-radius: 4px;
+    color: #25364d;
+    font: inherit;
+    padding: 6px 10px;
+}
+
+/* Collapsible riddle notes panel */
+
+.part2-notes {
+    background-color: #ffffff;
+    border-radius: 4px;
+    margin-bottom: 24px;
+    padding: 18px 24px;
+}
+
+.part2-notes h3 {
+    color: #25364d;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.clues-riddles-list {
+    color: #25364d;
+    font-size: 13.5px;
+    padding-left: 22px;
+}
+
+.clues-riddles-list li {
+    margin-bottom: 6px;
+}
+
+/* Score and progress HUD */
+
+.game-hud {
+    background-color: #ffffff;
+    border: 1px solid #d6dee5;
+    border-radius: 4px;
+    display: grid;
+    gap: 14px;
+    grid-template-columns: 140px 140px 1.4fr 1.8fr;
+    margin-bottom: 24px;
+    padding: 14px 20px;
+}
+
+.hud-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.hud-label {
+    color: #627282;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+.hud-val {
+    color: #25364d;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 19px;
+}
+
+.hud-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    justify-content: center;
+}
+
+.progress-label-wrap {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+}
+
+.progress-pct {
+    color: #607d8b;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.progress-bar-track {
+    background-color: #e6ecf0;
+    border-radius: 4px;
+    height: 10px;
+    overflow: hidden;
+    width: 100%;
+}
+
+.progress-bar-fill {
+    background-color: #607d8b;
+    height: 100%;
+    width: 0%;
+}
+
+.progress-bar-fill.complete {
+    background-color: #2e7d32;
+}
+
+.completion-progress {
+    margin: 0 auto 18px;
+    max-width: 380px;
+    text-align: left;
+}
+
+.completion-progress-label {
+    align-items: center;
+    color: #627282;
+    display: flex;
+    font-size: 12px;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.completion-progress-label strong {
+    color: #2e7d32;
+    font-family: Consolas, "Courier New", monospace;
+}
+
+.completion-progress-track {
+    height: 14px;
+}
+
+.hud-title {
+    color: #25364d;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 18px;
+    grid-column: 1 / -1;
+    margin-top: 10px;
+}
+
+#targetNamesList {
+    display: grid;
+    gap: 4px 24px;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, 1fr);
+}
+
+/* Main inspector stage (dual-column layout) */
+
+.inspector-stage {
+    align-items: start;
+    display: grid;
+    gap: 24px;
+    grid-template-columns: 600px 1fr;
+    margin-bottom: 30px;
+}
+
+.stage-left,
+.stage-right {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.scene-header-bar {
+    align-items: baseline;
+    border-bottom: 1px solid #d6dee5;
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 6px;
+}
+
+.scene-title {
+    color: #25364d;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 19px;
+}
+
+.scene-caption {
+    color: #627282;
+    font-size: 12px;
+}
+
+/* Scene viewport and smallImage */
+
+.scene-viewport {
+    background-color: #1a1a1a;
+    border: 2px solid #25364d;
+    border-radius: 4px;
+    height: 403px;
+    overflow: hidden;
+    position: relative;
+    width: 600px;
+}
+
+div#smallImage {
+    cursor: crosshair;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+}
+
+div#smallImage img {
+    display: block;
+    height: 100%;
+    object-fit: fill;
+    width: 100%;
+}
+
+/* Bouncing target pin marker */
+.target-pin {
+    align-items: center;
+    display: none;
+    flex-direction: column;
+    height: 44px;
+    pointer-events: none;
+    position: absolute;
+    transform: translate(-50%, -100%);
+    width: 44px;
+    z-index: 50;
+}
+
+.pin-circle {
+    background-color: #2e7d32;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    height: 22px;
+    width: 22px;
+}
+
+.pin-stem {
+    background-color: #2e7d32;
+    height: 10px;
+    width: 3px;
+}
+
+.pin-label {
+    background-color: #2e7d32;
+    border-radius: 2px;
+    color: #ffffff;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 9px;
+    font-weight: bold;
+    padding: 1px 4px;
+    white-space: nowrap;
+}
+
+/* Magnifying lens frame and largeImage */
+
+.lens-panel {
+    background-color: #ffffff;
+    border: 2px solid #8aa6b8;
+    border-radius: 4px;
+    padding: 16px;
+}
+
+div#largeImage {
+    background-color: #f8fafc;
+    border: 1px solid #000000;
+    height: 250px;
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+}
+
+div#largeImage img {
+    display: block;
+    height: 1014px;
+    left: 0;
+    position: absolute;                     /* positioned and panned via jQuery */
+    top: 0;
+    width: 1600px;
+}
+
+/* Object identification checklist and console */
+
+.answer-console {
+    background-color: #ffffff;
+    border: 1px solid #d6dee5;
+    border-radius: 4px;
+    padding: 20px;
+}
+
+.console-title {
+    color: #25364d;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 18px;
+    margin-bottom: 4px;
+}
+
+.console-sub {
+    color: #627282;
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.identify-checklist {
+    margin-bottom: 12px;
+}
+
+.identify-item {
+    cursor: pointer;
+}
+
+.identify-item:hover,
+.identify-item:focus-visible {
+    border-color: #607d8b;
+}
+
+.answer-feedback {
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    min-height: 24px;
+}
+
+.answer-feedback.success {
+    color: #2e7d32;
+}
+
+.answer-feedback.error {
+    color: #c62828;
+}
+
+.quick-hint {
+    color: #627282;
+    font-size: 12px;
+    padding-top: 10px;
+}
+
+/* Modal instructions dialog */
+
+.modal-backdrop {
+    align-items: center;
+    background-color: rgba(37, 54, 77, 0.6);
+    display: flex;
+    height: 100%;
+    justify-content: center;
+    left: 0;
+    opacity: 0;
+    padding: 20px;
+    position: fixed;
+    top: 0;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+    visibility: hidden;
+    width: 100%;
+    z-index: 9500;
+}
+
+.modal-backdrop:not([hidden]) {
+    opacity: 1;
+    transition: opacity 0.25s ease, visibility 0s;
+    visibility: visible;
+}
+
+.modal-card {
+    background-color: #ffffff;
+    border: 2px solid #8aa6b8;
+    border-radius: 4px;
+    max-height: 85vh;
+    max-width: 620px;
+    overflow-y: auto;
+    padding: 26px;
+    width: 100%;
+}
+
+.modal-header {
+    align-items: center;
+    border-bottom: 1px solid #d6dee5;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+}
+
+.modal-title {
+    color: #25364d;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 21px;
+}
+
+.modal-body {
+    color: #25364d;
+    font-size: 13.5px;
+    line-height: 1.6;
+}
+
+.modal-body h3 {
+    color: #607d8b;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: 17px;
+    margin-bottom: 6px;
+}
+
+.modal-body h4 {
+    color: #25364d;
+    font-size: 13.5px;
+    font-weight: bold;
+    margin: 14px 0 6px 0;
+}
+
+.rules-list,
+.modal-body ul {
+    margin-bottom: 12px;
+    padding-left: 20px;
+}
+
+.rules-list li,
+.modal-body ul li {
+    margin-bottom: 6px;
+}
+
+.modal-footer {
+    margin-top: 18px;
+    padding-top: 16px;
+    text-align: right;
+}
+
+/* Responsive design breakpoints */
+
+/* Tablet breakpoint (<= 980px) */
+@media screen and (max-width: 980px) {
+    #page {
+        padding: 20px 44px 40px 16px;
+    }
+
+    #gameHeader {
+        padding: 55px 0 16px 0;
+    }
+
+    .game-hud {
+        gap: 12px;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    #targetNamesList {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .inspector-stage {
+        grid-template-columns: 1fr;
+    }
+
+    .scene-viewport {
+        aspect-ratio: 1264 / 848;
+        height: auto;
+        width: 100%;
+    }
+
+    div#largeImage {
+        height: 230px;
+    }
+}
+
+/* Mobile breakpoint (<= 620px) */
+@media screen and (max-width: 620px) {
+    #menuContainer {
+        left: 12px;
+        top: 12px;
+        width: calc(100vw - 24px);
+    }
+
+    #gameHeader {
+        padding-top: 70px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+    .game-hud {
+        grid-template-columns: 1fr;
+    }
+
+    #targetNamesList {
+        grid-template-columns: 1fr;
+    }
+
+    .scene-header-bar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    #cluesDrawer {
+        right: -280px;
+        width: 260px;
+    }
+
+    #cluesTab {
+        right: -58px;
+        top: 220px;
+    }
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+    #assignmentNav,
+    .modal-backdrop {
+        transition-duration: .01ms;
+    }
+}

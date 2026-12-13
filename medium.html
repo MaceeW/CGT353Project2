@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Project 2: The Inspector's Eye Spy - Medium</title>
+
+    <link rel="stylesheet" href="css/styles.css" media="screen">
+    <script src="js/jquery-4.0.0.min.js"></script>
+    <script src="js/navigation.js"></script>
+</head>
+
+<body>
+    <!-- Assignment navigation -->
+    <div id="menuContainer">
+        <button type="button" id="menuButton" aria-expanded="false" aria-controls="assignmentNav">
+            Assignment Menu
+        </button>
+
+        <nav id="assignmentNav" aria-label="Assignment Pages" aria-hidden="true">
+            <a href="index.html">Hard Level (The Collector's Study)</a>
+            <a href="easy.html">Easy Level (Toy Box)</a>
+            <a href="medium.html" aria-current="page">Medium Level (The Collage)</a>
+            <a href="#howToPlay" id="navRulesBtn">Game Instructions</a>
+            <a href="readme.html">Ai Documentation (Readme)</a>
+        </nav>
+    </div>
+    <!-- End Assignment navigation -->
+
+    <div id="shadeOut" class="shade-overlay" aria-hidden="true"></div>
+
+    <div id="dropdownAlert" class="dropdown-popup" role="dialog" aria-modal="true" aria-labelledby="alertTitle" aria-hidden="true" tabindex="-1">
+        <div class="popup-inner">
+            <span class="popup-badge" id="alertBadge">Clue Solved!</span>
+            <h3 id="alertTitle" class="popup-title">Great Eye, Detective!</h3>
+            <p id="alertMessage" class="popup-desc">You successfully identified the hidden object in the scene.</p>
+            <div class="popup-stats" id="alertStats">+100 Detective Points &bull; Item Checked Off!</div>
+            <button type="button" id="closeAlertBtn" class="btn-primary">Continue Searching &rarr;</button>
+        </div>
+    </div>
+    <!-- End dropdown alert -->
+
+    <div id="completionAlert" class="dropdown-popup" role="dialog" aria-modal="true" aria-labelledby="completionTitle" aria-describedby="completionMessage" aria-hidden="true" tabindex="-1">
+        <div class="popup-inner">
+            <span class="popup-badge">Investigation Complete</span>
+            <h3 id="completionTitle" class="popup-title">100% Complete!</h3>
+            <p id="completionMessage" class="popup-desc">You found every target in this difficulty.</p>
+            <div class="completion-progress">
+                <div class="completion-progress-label">
+                    <span>Investigation Progress</span>
+                    <strong>100%</strong>
+                </div>
+                <div class="progress-bar-track completion-progress-track" role="progressbar" aria-label="Investigation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                    <div class="progress-bar-fill" id="completionProgressBar" style="width: 0%;"></div>
+                </div>
+            </div>
+            <button type="button" id="closeCompletionBtn" class="btn-primary">Continue &rarr;</button>
+        </div>
+    </div>
+    <!-- End completion alert -->
+
+    <div id="cluesTab" role="button" tabindex="0" aria-expanded="false" aria-controls="cluesDrawer" aria-label="Toggle Checklist Drawer">
+        <span>Checklist</span>
+    </div>
+
+    <div id="cluesDrawer" aria-label="Hidden Object Checklist" aria-hidden="true">
+        <div class="drawer-header">
+            <h3>Investigation Checklist</h3>
+            <button type="button" id="closeDrawerBtn" class="drawer-close" aria-label="Close Checklist">&times;</button>
+        </div>
+
+        <div class="drawer-body">
+            <p class="drawer-intro">Inspect the collage scene to spot and identify these 6 target items:</p>
+
+            <ul class="checklist-items" id="checklistUl">
+                <li class="check-item" id="item-zebra" data-key="zebra" data-pct-x="23.5" data-pct-y="25.0" role="button" tabindex="0" aria-pressed="false">
+                    <span class="check-box" aria-hidden="true">&#9633;</span>
+                    <div class="check-info">
+                        <strong>Striped Zebra</strong>
+                    </div>
+                </li>
+                <li class="check-item" id="item-sailboat" data-key="sailboat" data-pct-x="76.0" data-pct-y="28.5" role="button" tabindex="0" aria-pressed="false">
+                    <span class="check-box" aria-hidden="true">&#9633;</span>
+                    <div class="check-info">
+                        <strong>Origami Sailboat</strong>
+                    </div>
+                </li>
+                <li class="check-item" id="item-key" data-key="key" data-pct-x="64.0" data-pct-y="54.0" role="button" tabindex="0" aria-pressed="false">
+                    <span class="check-box" aria-hidden="true">&#9633;</span>
+                    <div class="check-info">
+                        <strong>Brass Key</strong>
+                    </div>
+                </li>
+                <li class="check-item" id="item-scissors" data-key="scissors" data-pct-x="16.0" data-pct-y="52.0" role="button" tabindex="0" aria-pressed="false">
+                    <span class="check-box" aria-hidden="true">&#9633;</span>
+                    <div class="check-info">
+                        <strong>Red Scissors</strong>
+                    </div>
+                </li>
+                <li class="check-item" id="item-dinosaur" data-key="dinosaur" data-pct-x="80.5" data-pct-y="79.0" role="button" tabindex="0" aria-pressed="false">
+                    <span class="check-box" aria-hidden="true">&#9633;</span>
+                    <div class="check-info">
+                        <strong>Green Dinosaur</strong>
+                    </div>
+                </li>
+                <li class="check-item" id="item-ruler" data-key="ruler" data-pct-x="51.0" data-pct-y="93.5" role="button" tabindex="0" aria-pressed="false">
+                    <span class="check-box" aria-hidden="true">&#9633;</span>
+                    <div class="check-info">
+                        <strong>Yellow Ruler</strong>
+                    </div>
+                </li>
+            </ul>
+
+            <div class="drawer-stats">
+                <div class="drawer-stat-row">
+                    <span>Items Found:</span>
+                    <strong id="drawerFoundCount">0 / 6</strong>
+                </div>
+                <div class="drawer-stat-row">
+                    <span>Score:</span>
+                    <strong id="drawerScore">0 pts</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- End clue checklist drawer -->
+
+    <div id="page">
+        <!-- Header -->
+        <header id="gameHeader">
+            <h1>The Inspector's Eye Spy</h1>
+
+            <div class="header-controls">
+                <button type="button" id="openRulesBtn" class="btn-subtle">
+                    How to Play
+                </button>
+                <button type="button" class="notes-toggle" id="notesToggle" aria-expanded="false" aria-controls="notesPanel">
+                    Clue Riddles &amp; Notes
+                </button>
+                <label class="difficulty-control" for="difficultySelect">
+                    <span>Difficulty</span>
+                    <select id="difficultySelect">
+                        <option value="easy.html">Easy</option>
+                        <option value="medium.html" selected>Medium</option>
+                        <option value="index.html">Hard</option>
+                    </select>
+                </label>
+            </div>
+        </header>
+
+        <div id="notesPanel" class="part2-notes" aria-label="Detective Clue Riddles" hidden>
+            <h3>Detective Field Notes &amp; Clues</h3>
+            <ol class="clues-riddles-list" id="notesCluesList">
+                <li><strong>Clue 1: </strong>Striped zebra figurine near the upper-left over blue paper.</li>
+                <li><strong>Clue 2: </strong>Blue folded paper sailboat near the upper-right.</li>
+                <li><strong>Clue 3: </strong>Antique brass key resting diagonally near the middle-right.</li>
+                <li><strong>Clue 4: </strong>Pair of red-handled craft scissors along the left side.</li>
+                <li><strong>Clue 5: </strong>Green dinosaur figurine standing in the lower-right corner.</li>
+                <li><strong>Clue 6: </strong>Yellow wooden ruler lying along the bottom center.</li>
+            </ol>
+        </div>
+        <!-- End collapsible riddle notes panel -->
+
+        <!-- Score and progress HUD -->
+        <section class="game-hud" aria-label="Game Progress Hud">
+            <div class="hud-box">
+                <span class="hud-label">Total Score</span>
+                <span class="hud-val" id="hudScore">0 pts</span>
+            </div>
+            <div class="hud-box">
+                <span class="hud-label">Targets Found</span>
+                <span class="hud-val" id="hudFound">0 of 6</span>
+            </div>
+            <div class="hud-box">
+                <span class="hud-label">Difficulty</span>
+                <span class="hud-val" id="hudSceneName">Medium</span>
+            </div>
+            <div class="hud-box hud-progress">
+                <div class="progress-label-wrap">
+                    <span class="hud-label">Investigation Progress</span>
+                    <span class="progress-pct" id="hudProgressPct">0%</span>
+                </div>
+                <div class="progress-bar-track">
+                    <div class="progress-bar-fill" id="hudProgressBar" style="width: 0%;"></div>
+                </div>
+            </div>
+            <h3 class="hud-title">Items To Find</h3>
+            <ol class="clues-riddles-list" id="targetNamesList">
+                <li>Striped Zebra</li>
+                <li>Origami Sailboat</li>
+                <li>Brass Key</li>
+                <li>Red Scissors</li>
+                <li>Green Dinosaur</li>
+                <li>Yellow Ruler</li>
+            </ol>
+        </section>
+        <!-- End progress Hud -->
+
+        <!-- Main inspector stage: room scene and magnifying lens -->
+        <main class="inspector-stage" id="inspectorStage">
+
+            <!-- Left Column: Eye Spy Scene Viewport with Bouncing Marker -->
+            <section class="stage-left" aria-labelledby="sceneHeading">
+                <div class="scene-header-bar">
+                    <h2 id="sceneHeading" class="scene-title">The Collage</h2>
+                    <span class="scene-caption" id="sceneCaption">Move cursor, tap, or focus and press arrow keys to inspect details in the magnifying lens.</span>
+                </div>
+
+                <!-- Scene Frame -->
+                <div class="scene-viewport" id="sceneViewport">
+
+                    <!-- Bouncing Target Marker -->
+                    <div id="targetPin" class="target-pin" aria-hidden="true" title="Found Object Marker">
+                        <div class="pin-circle"></div>
+                        <div class="pin-stem"></div>
+                        <span class="pin-label">&#10004; Found</span>
+                    </div>
+
+                    <!-- Small Scene Viewport -->
+                    <div id="smallImage" class="scene-view" role="region" tabindex="0" aria-label="Eye Spy collage scene. Hover, tap, or focus and use arrow keys to magnify details.">
+                        <img id="activeSceneImg" src="images/scene-medium.jpg" alt="Colorful flat-lay paper and felt craft collage filled with buttons, ribbons, marbles, and small objects">
+                    </div>
+                </div>
+            </section>
+
+            <section class="stage-right" aria-label="Magnifying Lens and Object Checklist">
+
+                <!-- Magnifying Lens Frame -->
+                <div class="lens-panel">
+                    <div class="lens-header">
+                    </div>
+
+                    <div id="largeImage" class="large-image-lens" aria-label="Magnified high-resolution inspection viewport" aria-hidden="true"></div>
+                </div>
+
+                <!-- Object Identification Checklist -->
+                <div class="answer-console">
+                    <h3 class="console-title">Identify an Object</h3>
+                    <p class="console-sub">Select an object when you find it:</p>
+                    <ul class="checklist-items identify-checklist" id="identifyChecklist" tabindex="-1" aria-label="Object identification checklist">
+                        <li class="check-item identify-item" data-key="zebra" role="button" tabindex="0" aria-pressed="false">
+                            <span class="check-box" aria-hidden="true">&#9633;</span>
+                            <div class="check-info">
+                                <strong>Striped Zebra</strong>
+                            </div>
+                        </li>
+                        <li class="check-item identify-item" data-key="sailboat" role="button" tabindex="0" aria-pressed="false">
+                            <span class="check-box" aria-hidden="true">&#9633;</span>
+                            <div class="check-info">
+                                <strong>Origami Sailboat</strong>
+                            </div>
+                        </li>
+                        <li class="check-item identify-item" data-key="key" role="button" tabindex="0" aria-pressed="false">
+                            <span class="check-box" aria-hidden="true">&#9633;</span>
+                            <div class="check-info">
+                                <strong>Brass Key</strong>
+                            </div>
+                        </li>
+                        <li class="check-item identify-item" data-key="scissors" role="button" tabindex="0" aria-pressed="false">
+                            <span class="check-box" aria-hidden="true">&#9633;</span>
+                            <div class="check-info">
+                                <strong>Red Scissors</strong>
+                            </div>
+                        </li>
+                        <li class="check-item identify-item" data-key="dinosaur" role="button" tabindex="0" aria-pressed="false">
+                            <span class="check-box" aria-hidden="true">&#9633;</span>
+                            <div class="check-info">
+                                <strong>Green Dinosaur</strong>
+                            </div>
+                        </li>
+                        <li class="check-item identify-item" data-key="ruler" role="button" tabindex="0" aria-pressed="false">
+                            <span class="check-box" aria-hidden="true">&#9633;</span>
+                            <div class="check-info">
+                                <strong>Yellow Ruler</strong>
+                            </div>
+                        </li>
+                    </ul>
+                    <div id="answerFeedback" class="answer-feedback"></div>
+
+                    <div class="quick-hint">
+                        <strong>Keyboard:</strong> Focus an object and press Enter or Space to check it. Open the <em>Checklist</em> tab or expand the <em>Clue Riddles</em> above for helpful hints.
+                    </div>
+                </div>
+            </section>
+        </main>
+        <!-- End inspector stage -->
+    </div>
+    <!-- End main page container -->
+
+    <!-- Instructions and how to play modal dialog -->
+    <div id="rulesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" hidden>
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="rulesTitle" class="modal-title">How to Play The Inspector's Eye Spy</h2>
+                <button type="button" id="closeRulesBtn" class="drawer-close" aria-label="Close instructions">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3>Objective:</h3>
+                <p>Choose Easy, Medium, or Hard, then inspect the scene with your magnifying zoom lens to find all <strong>6 objects</strong>.</p>
+
+                <h4>Interactive Controls &amp; Features:</h4>
+                <ol class="rules-list">
+                    <li><strong>Difficulty Levels:</strong> Select a difficulty from the page header to open that level page with its own scene, targets, and animations.</li>
+                    <li><strong>Magnifying Zoom:</strong> Hover with a mouse, tap on touch screens, or focus the scene and use the arrow keys to pan through the magnified image.</li>
+                    <li><strong>Slide-Out Checklist Tab:</strong> Click or press <kbd>Enter</kbd> on the <em>Checklist</em> tab on the right edge to view the list of targets. You can also click any clue in the checklist to auto-check it!</li>
+                    <li><strong>Identify Objects:</strong> Click an object in the checklist or focus it and press <kbd>Enter</kbd> or <kbd>Space</kbd> to mark it found.</li>
+                    <li><strong>Bouncing Target Marker:</strong> Correct answers trigger an animated bouncing marker that lands directly on the found object.</li>
+                    <li><strong>Riddle Notes:</strong> Toggle the <em>Clue Riddles</em> button to read helpful hints.</li>
+                </ol>
+
+                <h4>Keyboard Navigation:</h4>
+                <ul>
+                    <li><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd>: Navigate through all controls and inputs.</li>
+                    <li><kbd>Enter</kbd> / <kbd>Space</kbd>: Submit answers, open drawer, dismiss alerts.</li>
+                    <li><kbd>Escape</kbd>: Close alerts, sidebars, or modals.</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="rulesOkBtn" class="btn-primary">Start Investigating</button>
+            </div>
+        </div>
+    </div>
+    <!-- End modal dialog -->
+
+    <!-- jQuery -->
+    <script>
+        $(document).ready(function(){
+
+            var sceneImage = "images/scene-medium.jpg";
+            var sceneName = "The Collage";
+            var targets = [
+                { key: "zebra", name: "Striped Zebra", pctX: 23.5, pctY: 25.0, hint: "Striped zebra figurine near the upper-left over blue paper." },
+                { key: "sailboat", name: "Origami Sailboat", pctX: 76.0, pctY: 28.5, hint: "Blue folded paper sailboat near the upper-right." },
+                { key: "key", name: "Brass Key", pctX: 64.0, pctY: 54.0, hint: "Antique brass key resting diagonally near the middle-right." },
+                { key: "scissors", name: "Red Scissors", pctX: 16.0, pctY: 52.0, hint: "Pair of red-handled craft scissors along the left side." },
+                { key: "dinosaur", name: "Green Dinosaur", pctX: 80.5, pctY: 79.0, hint: "Green dinosaur figurine standing in the lower-right corner." },
+                { key: "ruler", name: "Yellow Ruler", pctX: 51.0, pctY: 93.5, hint: "Yellow wooden ruler lying along the bottom center." }
+            ];
+            var foundItems = {
+                zebra: false,
+                sailboat: false,
+                key: false,
+                scissors: false,
+                dinosaur: false,
+                ruler: false
+            };
+            var score = 0;
+            var isShowing = 1;            var largeWidth = 1600;            var largeHeight = 1074;            var audioCtx = null;
+
+            function playTone(freq, type, duration)
+            {
+                var AudioContextClass = window.AudioContext;
+                if (!AudioContextClass)
+                {
+                    AudioContextClass = window.webkitAudioContext;
+                }
+                if (!AudioContextClass)
+                {
+                    return;
+                }
+                if (!audioCtx)
+                {
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === "suspended")
+                {
+                    audioCtx.resume();
+                }
+
+                var osc = audioCtx.createOscillator();
+                var gain = audioCtx.createGain();
+                if (!type)
+                {
+                    type = "sine";
+                }
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            }
+
+            function playSuccessChime()
+            {
+                playTone(523.25, "triangle", 0.15);
+                setTimeout(function(){ playTone(659.25, "triangle", 0.15); }, 120);
+                setTimeout(function(){ playTone(783.99, "triangle", 0.25); }, 240);
+                setTimeout(function(){ playTone(1046.50, "triangle", 0.35); }, 380);
+            }
+
+            function playBounceSound()
+            {
+                playTone(440, "sine", 0.08);
+                setTimeout(function(){ playTone(330, "sine", 0.08); }, 180);
+            }
+
+            function playSlideSound()
+            {
+                playTone(280, "triangle", 0.06);
+            }
+
+            //magnifying zoom lens (hover, click/tap, and arrow keys)
+            var zoomX = 0.5;
+            var zoomY = 0.5;
+            var zoomMode = "";
+            var pointerFocus = false;
+
+            function openZoomLens()
+            {
+                if ($("#largeImage img").length === 0)
+                {
+                    $("#largeImage").html("<img src='" + sceneImage + "' width='1600' height='1074' alt='Magnified detail'>");
+                    $("#largeImage").children().css("position", "absolute");
+                    $("#largeImage").children().css("left", "0");
+                    $("#largeImage").children().css("top", "0");
+                }
+            }
+
+            function panZoomToRatio(rx, ry)
+            {
+                if (rx < 0) rx = 0;
+                if (rx > 1) rx = 1;
+                if (ry < 0) ry = 0;
+                if (ry > 1) ry = 1;
+
+                zoomX = rx;
+                zoomY = ry;
+                openZoomLens();
+
+                var viewportW = $("#largeImage").width();
+                var viewportH = $("#largeImage").height();
+                var xLoc = zoomX * largeWidth;
+                var yLoc = zoomY * largeHeight;
+
+                if (xLoc < (viewportW / 2))
+                    $("#largeImage").children().css("left", "0");
+                else if (xLoc > (largeWidth - (viewportW / 2)))
+                    $("#largeImage").children().css("left", (-1) * (largeWidth - viewportW));
+                else
+                    $("#largeImage").children().css("left", (-1) * (xLoc - (viewportW / 2)));
+
+                if (yLoc < (viewportH / 2))
+                    $("#largeImage").children().css("top", "0");
+                else if (yLoc > (largeHeight - (viewportH / 2)))
+                    $("#largeImage").children().css("top", (-1) * (largeHeight - viewportH));
+                else
+                    $("#largeImage").children().css("top", (-1) * (yLoc - (viewportH / 2)));
+            }
+
+            function panZoomFromPage(pageX, pageY)
+            {
+                var imageOffset = $("#smallImage").offset();
+                var smallW = $("#smallImage").width();
+                var smallH = $("#smallImage").height();
+                if (!smallW || !smallH)
+                {
+                    return;
+                }
+                panZoomToRatio((pageX - imageOffset.left) / smallW, (pageY - imageOffset.top) / smallH);
+            }
+
+            $("#smallImage").hover(function(){
+                zoomMode = "mouse";
+                openZoomLens();
+            }, function(){
+                if (zoomMode === "mouse")
+                {
+                    $("#largeImage").html("");
+                    zoomX = 0.5;
+                    zoomY = 0.5;
+                    zoomMode = "";
+                }
+            });
+
+            $("#smallImage").mousemove(function(event){
+                zoomMode = "mouse";
+                panZoomFromPage(event.pageX, event.pageY);
+            });
+
+            $("#smallImage").on("mousedown", function(){
+                pointerFocus = true;
+            });
+
+            $("#smallImage").on("click", function(event){
+                zoomMode = "tap";
+                panZoomFromPage(event.pageX, event.pageY);
+            });
+
+            $("#smallImage").on("touchstart touchmove", function(event){
+                var touches = event.originalEvent.touches;
+                if (touches && touches.length > 0)
+                {
+                    zoomMode = "tap";
+                    panZoomFromPage(touches[0].pageX, touches[0].pageY);
+                }
+            });
+
+            $("#smallImage").on("focus", function(){
+                if (!pointerFocus)
+                {
+                    zoomMode = "key";
+                    panZoomToRatio(0.5, 0.5);
+                }
+                pointerFocus = false;
+            });
+
+            $("#smallImage").on("blur", function(){
+                $("#largeImage").html("");
+                zoomX = 0.5;
+                zoomY = 0.5;
+                zoomMode = "";
+            });
+
+            $("#smallImage").on("keydown", function(event){
+                if (event.key === "ArrowLeft")
+                {
+                    event.preventDefault();
+                    zoomMode = "key";
+                    panZoomToRatio(zoomX - 0.08, zoomY);
+                }
+                else if (event.key === "ArrowRight")
+                {
+                    event.preventDefault();
+                    zoomMode = "key";
+                    panZoomToRatio(zoomX + 0.08, zoomY);
+                }
+                else if (event.key === "ArrowUp")
+                {
+                    event.preventDefault();
+                    zoomMode = "key";
+                    panZoomToRatio(zoomX, zoomY - 0.08);
+                }
+                else if (event.key === "ArrowDown")
+                {
+                    event.preventDefault();
+                    zoomMode = "key";
+                    panZoomToRatio(zoomX, zoomY + 0.08);
+                }
+            });
+
+            //slide-out checklist drawer
+            $("#cluesTab").addClass("rotate");
+
+            function getDrawerPositions()
+            {
+                var isMobile = window.matchMedia ? window.matchMedia("(max-width: 620px)").matches : ($(window).width() <= 620);
+                var drawerRight = isMobile ? 10 : 15;
+                var drawerWidth = $("#cluesDrawer").outerWidth() || (isMobile ? 260 : 360);
+                var tabOverlap = Math.round(($("#cluesTab").outerWidth() - $("#cluesTab").outerHeight()) / 2);
+                var tabRight = drawerRight + drawerWidth - 1 - tabOverlap;
+
+                return {
+                    drawerRight: drawerRight + "px",
+                    drawerClosedRight: (isMobile ? -280 : -370) + "px",
+                    tabRight: tabRight + "px"
+                };
+            }
+
+            function openCluesDrawer()
+            {
+                var pos = getDrawerPositions();
+
+                $("#cluesTab").stop(true).animate({ right: pos.tabRight }, 700);
+                $("#cluesDrawer").css("visibility", "visible").stop(true).animate({ right: pos.drawerRight }, 700);
+                $("#cluesTab").attr("aria-expanded", "true");
+                $("#cluesDrawer").attr("aria-hidden", "false");
+                $("#cluesTab").css("background-color", "#8aa6b8");
+                playSlideSound();
+                isShowing++;
+            }
+
+            function closeCluesDrawer()
+            {
+                var pos = getDrawerPositions();
+
+                $("#cluesTab").stop(true).animate({ right: "-58px" }, 700);
+                $("#cluesDrawer").stop(true).animate({ right: pos.drawerClosedRight }, 700, function(){
+                    $(this).css("visibility", "hidden");
+                });
+                $("#cluesTab").attr("aria-expanded", "false");
+                $("#cluesDrawer").attr("aria-hidden", "true");
+                $("#cluesTab").css("background-color", "#607d8b");
+                isShowing++;
+            }
+
+            $(window).on("resize", function(){
+                var pos = getDrawerPositions();
+                if (isShowing % 2)
+                {
+                    $("#cluesTab").stop(true, true).css("right", "-58px");
+                    $("#cluesDrawer").stop(true, true).css("right", pos.drawerClosedRight);
+                }
+                else
+                {
+                    $("#cluesTab").stop(true, true).css("right", pos.tabRight);
+                    $("#cluesDrawer").stop(true, true).css("right", pos.drawerRight);
+                }
+            });
+
+            $("#cluesTab").on("click", function(e){
+                e.preventDefault();
+                if (isShowing % 2)
+                {
+                    openCluesDrawer();
+                }
+                else
+                {
+                    closeCluesDrawer();
+                }
+            });
+
+            $("#closeDrawerBtn").on("click", function(e){
+                e.preventDefault();
+                if (!(isShowing % 2))
+                {
+                    closeCluesDrawer();
+                }
+            });
+
+            $("#cluesTab").on("keydown", function(event){
+                if (event.key === "Enter" || event.key === " ")
+                {
+                    event.preventDefault();
+                    $(this).trigger("click");
+                }
+            });
+
+            $("#notesToggle").on("click", function(){
+                var isExpanded = $(this).attr("aria-expanded") === "true";
+                if (isExpanded)
+                {
+                    $("#notesPanel").slideUp(250, function(){
+                        $("#notesPanel").attr("hidden", "true");
+                    });
+                    $("#notesToggle").attr("aria-expanded", "false");
+                }
+                else
+                {
+                    $("#notesPanel").removeAttr("hidden").hide().slideDown(250);
+                    $("#notesToggle").attr("aria-expanded", "true");
+                }
+            });
+
+            //bouncing green dot marker
+            function showBouncingPin(key, pctX, pctY)
+            {
+                var pin = $("#sceneViewport .target-pin[data-key='" + key + "']");
+                if (!pin.length)
+                {
+                    pin = $("#targetPin").clone().removeAttr("id").removeAttr("style").attr("data-key", key).appendTo("#sceneViewport");
+                }
+
+                pin.css({ display: "flex", left: pctX + "%", top: pctY + "%" });
+
+                var viewportHeight = $("#sceneViewport").height();
+                if (!viewportHeight)
+                {
+                    viewportHeight = 380;
+                }
+                var targetTop = (viewportHeight * pctY) / 100;
+
+                pin.stop(true, true).css("top", (targetTop - 100) + "px");
+                pin.animate({ top: targetTop + "px" }, 300, "swing")
+                   .animate({ top: (targetTop - 45) + "px" }, 160, "swing")
+                   .animate({ top: targetTop + "px" }, 160, "swing")
+                   .animate({ top: (targetTop - 20) + "px" }, 100, "swing")
+                   .animate({ top: targetTop + "px" }, 100, "swing")
+                   .animate({ top: (targetTop - 8) + "px" }, 60, "swing")
+                   .animate({ top: targetTop + "px" }, 60, "swing", function(){
+                       pin.css("top", pctY + "%");
+                   });
+
+                playBounceSound();
+            }
+
+            function getFoundCount()
+            {
+                var count = 0;
+                for (var k in foundItems)
+                {
+                    if (foundItems[k])
+                    {
+                        count++;
+                    }
+                }
+                return count;
+            }
+
+            function updateHUD()
+            {
+                var count = getFoundCount();
+                var pct = Math.round((count / 6) * 100);
+
+                $("#hudScore").text(score + " pts");
+                $("#hudFound").text(count + " of 6");
+                $("#drawerFoundCount").text(count + " / 6");
+                $("#drawerScore").text(score + " pts");
+                $("#hudProgressPct").text(pct + "%");
+
+                if (count === 6)
+                {
+                    $("#hudProgressBar").addClass("complete");
+                }
+                $("#hudProgressBar").stop(true).animate({ width: pct + "%" }, 300);
+            }
+
+            //Medium clue popup animation: horizontal fly-in from left with settle
+            function showDropdownAlert(title, message, statsText)
+            {
+                $("#alertTitle").text(title);
+                $("#alertMessage").text(message);
+                $("#alertStats").text(statsText);
+                $("#shadeOut").stop(true, true).fadeIn(500).attr("aria-hidden", "false");
+
+                $("#dropdownAlert")
+                    .stop(true, true)
+                    .addClass("open")
+                    .attr("aria-hidden", "false")
+                    .css({ display: "block", left: "-320px", opacity: 0, top: "45px" })
+                    .animate({ left: "54%", opacity: 1 }, 380, "swing")
+                    .animate({ left: "50%" }, 180, "swing", function(){
+                        $("#closeAlertBtn").focus();
+                    });
+
+                $("#dropdownAlert").focus();
+                playSuccessChime();
+            }
+
+            //Medium 6/6 progress bar animation: dampening width rebound bounce
+            function animateMediumComplete()
+            {
+                var bar = $("#hudProgressBar");
+                var modalBar = $("#completionProgressBar");
+
+                bar.stop(true, true).addClass("complete").css({ marginLeft: "0%", opacity: 1, width: "100%" })
+                    .animate({ width: "55%" }, 220, "swing")
+                    .animate({ width: "100%" }, 220, "swing")
+                    .animate({ width: "78%" }, 150, "swing")
+                    .animate({ width: "100%" }, 150, "swing")
+                    .animate({ width: "90%" }, 100, "swing")
+                    .animate({ width: "100%" }, 100, "swing");
+
+                $("#completionAlert").stop(true, true).addClass("open").attr("aria-hidden", "false")
+                    .css({ display: "block", left: "50%", opacity: 0, top: "-260px" })
+                    .animate({ opacity: 1, top: "45px" }, 450, "swing", function(){
+                        $("#closeCompletionBtn").focus();
+                    });
+
+                modalBar.stop(true, true).css({ marginLeft: "0%", opacity: 1, width: "0%" })
+                    .animate({ width: "100%" }, 650, "swing")
+                    .animate({ width: "82%" }, 180, "swing")
+                    .animate({ width: "100%" }, 260, "swing");
+
+                $("#completionAlert").focus();
+                playSuccessChime();
+            }
+
+            function closeDropdownAlert()
+            {
+                var levelComplete = getFoundCount() === 6;
+                if (!$("#dropdownAlert").hasClass("open"))
+                {
+                    return;
+                }
+
+                $("#dropdownAlert").stop(true, true).removeClass("open").attr("aria-hidden", "true").fadeOut(200, function(){
+                    $(this).css({ left: "50%", opacity: 1, top: "-300px" });
+                    if (levelComplete)
+                    {
+                        animateMediumComplete();
+                    }
+                    else
+                    {
+                        $("#shadeOut").stop(true, true).fadeOut(500).attr("aria-hidden", "true");
+                    }
+                });
+            }
+
+            function closeCompletionPopup()
+            {
+                if (!$("#completionAlert").hasClass("open"))
+                {
+                    return;
+                }
+
+                $("#completionAlert").stop(true, true).removeClass("open").attr("aria-hidden", "true").fadeOut(200, function(){
+                    $(this).css({ left: "50%", opacity: 1, top: "-300px" });
+                });
+                $("#shadeOut").stop(true, true).fadeOut(500).attr("aria-hidden", "true");
+            }
+
+            $("#closeAlertBtn").on("click", function(){
+                closeDropdownAlert();
+            });
+
+            $("#closeCompletionBtn").on("click", function(){
+                closeCompletionPopup();
+            });
+
+            $("#shadeOut").on("click", function(){
+                if ($("#completionAlert").hasClass("open"))
+                {
+                    closeCompletionPopup();
+                }
+                else
+                {
+                    closeDropdownAlert();
+                }
+            });
+
+            //checklist object verification
+            function checkTarget(key)
+            {
+                var match = null;
+                for (var i = 0; i < targets.length; i++)
+                {
+                    if (targets[i].key === key)
+                    {
+                        match = targets[i];
+                        break;
+                    }
+                }
+                if (!match)
+                {
+                    return;
+                }
+
+                if (foundItems[match.key])
+                {
+                    $("#answerFeedback").text('You already collected the "' + match.name + '"!').removeClass("success error").addClass("success");
+                    showBouncingPin(match.key, match.pctX, match.pctY);
+                    return;
+                }
+
+                foundItems[match.key] = true;
+                score += 100;
+                showBouncingPin(match.key, match.pctX, match.pctY);
+
+                var matchedItems = $(".check-item[data-key='" + match.key + "']");
+                matchedItems.addClass("found").attr("aria-pressed", "true");
+                matchedItems.find(".check-box").html("&#10004;");
+
+                updateHUD();
+                $("#answerFeedback").text('Correct! You discovered the "' + match.name + '"!').removeClass("success error").addClass("success");
+
+                var totalFound = getFoundCount();
+                if (totalFound === 6)
+                {
+                    showDropdownAlert(
+                        "Case Closed! Level Complete!",
+                        "Incredible work! You found all 6 target objects in " + sceneName + ".",
+                        "Final Score: " + score + " pts • 100% Complete"
+                    );
+                }
+                else
+                {
+                    showDropdownAlert(
+                        "Target Found: " + match.name,
+                        match.hint,
+                        "+100 Points • (" + totalFound + "/6 Solved)"
+                    );
+                }
+            }
+
+            $("#checklistUl, #identifyChecklist").on("click", ".check-item", function(){
+                checkTarget($(this).attr("data-key"));
+            });
+
+            $("#checklistUl, #identifyChecklist").on("keydown", ".check-item", function(e){
+                if (e.key === "Enter" || e.key === " ")
+                {
+                    e.preventDefault();
+                    checkTarget($(this).attr("data-key"));
+                }
+            });
+
+            //difficulty dropdown navigates to each level page
+            $("#difficultySelect").on("change", function(){
+                window.location.href = $(this).val();
+            });
+
+            $("#openRulesBtn").on("click", function(){
+                $("#rulesModal").removeAttr("hidden");
+                $("#closeRulesBtn").focus();
+            });
+
+            $("#navRulesBtn").on("click", function(e){
+                e.preventDefault();
+                $("#assignmentNav").removeClass("open").attr("aria-hidden", "true");
+                $("#menuButton").attr("aria-expanded", "false");
+                $("#rulesModal").removeAttr("hidden");
+                $("#closeRulesBtn").focus();
+            });
+
+            $("#closeRulesBtn, #rulesOkBtn").on("click", function(){
+                $("#rulesModal").attr("hidden", "true");
+                $("#openRulesBtn").focus();
+            });
+
+            $(document).on("keydown", function(e){
+                if (e.key === "Escape")
+                {
+                    if ($("#dropdownAlert").hasClass("open"))
+                    {
+                        closeDropdownAlert();
+                    }
+                    else if ($("#completionAlert").hasClass("open"))
+                    {
+                        closeCompletionPopup();
+                    }
+                    else if (!(isShowing % 2))
+                    {
+                        closeCluesDrawer();
+                    }
+                    else if (!$("#rulesModal").is("[hidden]"))
+                    {
+                        $("#rulesModal").attr("hidden", "true");
+                        $("#openRulesBtn").focus();
+                    }
+                    else if ($("#largeImage img").length)
+                    {
+                        $("#largeImage").html("");
+                        zoomX = 0.5;
+                        zoomY = 0.5;
+                        zoomMode = "";
+                    }
+                }
+            });
+
+        }); //end document ready
+    </script>
+</body>
+</html>

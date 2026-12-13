@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ai Documentation | The Inspector's Eye Spy</title>
+    <link rel="stylesheet" href="css/styles.css" media="screen">
+    <script src="js/jquery-4.0.0.min.js"></script>
+    <script src="js/navigation.js"></script>
+    <style>
+        .readme-page {
+            margin: 0 auto;
+            max-width: 1200px;
+            padding: 80px 24px 56px;
+        }
+
+        .readme-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid #c8d5de;
+            border-radius: 6px;
+            box-shadow: 0 8px 24px rgba(37, 54, 77, 0.14);
+            margin-top: 12px;
+            min-height: 78vh;
+            padding: 40px;
+        }
+
+        .readme-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+        }
+
+        .readme-nav a {
+            color: #25364d;
+            font-weight: bold;
+        }
+
+        .readme-card h1 {
+            color: #25364d;
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+            font-size: 32px;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        .readme-card h2 {
+            border-bottom: 1px solid #d5e0e7;
+            color: #25364d;
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+            font-size: 21px;
+            margin: 28px 0 10px;
+            padding-bottom: 6px;
+        }
+
+        .readme-card h3 {
+            color: #607d8b;
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+            font-size: 17px;
+            margin: 18px 0 8px;
+        }
+
+        .readme-card p,
+        .readme-card li {
+            color: #3e5061;
+            margin-bottom: 9px;
+        }
+
+        .readme-card ul,
+        .readme-card ol {
+            padding-left: 24px;
+        }
+
+        .readme-card blockquote {
+            background: #eef4f7;
+            border-left: 4px solid #607d8b;
+            margin: 12px 0;
+            padding: 12px 16px;
+        }
+
+        .readme-note {
+            color: #627282;
+            font-size: 13px;
+        }
+
+        @media (max-width: 620px) {
+            .readme-page {
+                padding: 72px 14px 36px;
+            }
+
+            .readme-card {
+                min-height: 75vh;
+                padding: 22px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Assignment navigation -->
+    <div id="menuContainer">
+        <button type="button" id="menuButton" aria-expanded="false" aria-controls="assignmentNav">
+            Assignment Menu
+        </button>
+
+        <nav id="assignmentNav" aria-label="Assignment Pages" aria-hidden="true">
+            <a href="index.html">Hard Level (The Collector's Study)</a>
+            <a href="easy.html">Easy Level (Toy Box)</a>
+            <a href="medium.html">Medium Level (The Collage)</a>
+            <a href="index.html#howToPlay">Game Instructions</a>
+            <a href="readme.html" aria-current="page">Ai Documentation (Readme)</a>
+        </nav>
+    </div>
+    <!-- End Assignment navigation -->
+
+    <main class="readme-page">
+        <nav class="readme-nav" aria-label="Project navigation">
+            <a href="index.html">&larr; Back to The Inspector's Eye Spy</a>
+        </nav>
+
+        <article class="readme-card">
+            <header>
+                <h1>Ai Use Documentation</h1>
+                <p><strong>Project:</strong> The Inspector's Eye Spy, a hidden-object game with three difficulty levels.</p>
+            </header>
+
+            <section aria-labelledby="ai-tool">
+                <h2 id="ai-tool">Ai tool used</h2>
+                <p>GitHub Copilot</p>
+            </section>
+
+            <section aria-labelledby="prompts">
+                <h2 id="prompts">Prompts used</h2>
+                <p>What can I add to my hidden-object game to let the user know an item has been found?</p>
+                <p>Right now, my green marker disappears when the player finds another item. What ways are there to fix that?</p>
+                <p>How can I make finding objects feel more rewarding for players?</p>
+                <p>What accessibility features should I add to make my hidden-object game easier to use with a keyboard and screen reader?</p>
+            </section>
+
+            <section aria-labelledby="recommendations">
+                <h2 id="recommendations">Summary of recommendations</h2>
+                <p>I had not used green markers or point systems before, so I thought it would be interesting to try them in this project.</p>
+                <h3>1. Letting the user know an item has been found</h3>
+                <ul>
+                    <li><strong>Visual marker:</strong> Put a green dot or pin on the object when it is found. A small bounce and a “Found” label can show that the player found it.</li>
+                    <li><strong>Checklist feedback:</strong> Check off or dim the item in the checklist so the player can see what is left.</li>
+                    <li><strong>Sound or status cues:</strong> Play a short sound or update the screen to show that the item was found.</li>
+                </ul>
+
+                <h3>2. Keeping green markers visible for multiple items</h3>
+                <ul>
+                    <li><strong>Use a marker for each item:</strong> Make a new marker for every found object instead of moving one marker around.</li>
+                    <li><strong>Remember found items:</strong> Keep a list of which items were found and where their markers should appear.</li>
+                    <li><strong>Change markers with the scene:</strong> Keep markers while the player uses that level, and remove them when the level resets or changes.</li>
+                </ul>
+
+                <h3>3. Making object finding more rewarding</h3>
+                <ul>
+                    <li><strong>Points and score:</strong> Give 100 points for each new item and show the score on the screen. Do not give points for the same item twice.</li>
+                    <li><strong>Progress and completion:</strong> Show how many items were found and open a popup when the level is complete.</li>
+                    <li><strong>Difficulty and polish:</strong> Add different difficulty levels, small animations, and optional sounds while keeping the rules simple.</li>
+                </ul>
+
+                <h3>4. Improving keyboard and screen-reader accessibility</h3>
+                <ul>
+                    <li><strong>Keyboard controls:</strong> Let players use Tab to move, Enter or Space to select, and Escape to close menus or popup boxes.</li>
+                    <li><strong>Visible focus:</strong> Use clear outlines so keyboard users can see which control is selected.</li>
+                    <li><strong>Clear labels and states:</strong> Use simple HTML labels and show whether menus or checklist items are open or selected.</li>
+                    <li><strong>More than color:</strong> Use words, icons, or checkmarks as well as green markers so players do not need to rely on color.</li>
+                </ul>
+            </section>
+
+            <section aria-labelledby="evaluation">
+                <h2 id="evaluation">How I evaluated the recommendations</h2>
+                <p>I compared the recommendations with the game and checked whether the markers pointed to the right objects and stayed on the screen. I also checked whether the checklist, score, sounds, and completion message gave clear feedback.</p>
+                <p>For points and progress, I checked that an item gives 100 points once and does not give points again. I also checked that the HUD, checklist, and completion message stay up to date on all three levels.</p>
+                <p>For accessibility, I checked keyboard controls, visible focus, clear labels, and ways to show found items without using only color.</p>
+            </section>
+
+            <section aria-labelledby="decisions">
+                <h2 id="decisions">What I accepted, modified, or rejected</h2>
+                <ul>
+                    <li><strong>Accepted:</strong> I used the green marker, “Found” label, checklist checkmarks, scoring, sounds, and different completion animations. I also added keyboard controls, visible focus, clear labels, and checkmarks.</li>
+                    <li><strong>Modified:</strong> Instead of using one marker that moves to each object, the game keeps a marker for every found item. The item, checklist, and score all update together so that an item can only be found once.</li>
+                    <li><strong>Rejected:</strong> I did not add extra marker effects or complicated point rules such as time bonuses. Simple rules keep the game easier to understand and let players focus on finding objects.</li>
+                </ul>
+            </section>
+
+            <section aria-labelledby="accessibility">
+                <h2 id="accessibility">Accessibility features</h2>
+                <p>The game includes these features to make it easier to use:</p>
+                <ul>
+                    <li>Players can use Tab to move through controls, Enter or Space to select items, and Escape to close popup boxes or drawers.</li>
+                    <li>The clear focus outlines show which control is selected.</li>
+                    <li>The controls have simple names and state information for menus and checklist items.</li>
+                    <li>Found items use checkmarks and “Found” text as well as green markers, so players do not have to rely only on color.</li>
+                </ul>
+            </section>
+
+            <section aria-labelledby="reflection">
+                <h2 id="reflection">What I learned</h2>
+                <p>I learned that feedback helps players understand what is happening in the game. Markers and checkmarks show which objects were found, and points reward progress. Keyboard controls and focus outlines make the game easier to use. This project helped me understand how to connect ideas with the code and design.</p>
+            </section>
+
+            <section aria-labelledby="media-credits">
+                <h2 id="media-credits">Media and image licensing</h2>
+                <p>All game scene images (scene-easy.jpg, scene-medium.jpg, and scene-hard.jpg) and the detective office background (detective-office-bg.jpg) are cleared for portfolio use. All UI typography uses standard system fonts and all sound effects are generated via the browser Web Audio API.</p>
+            </section>
+        </article>
+    </main>
+</body>
+</html>
